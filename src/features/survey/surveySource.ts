@@ -5,6 +5,8 @@
 //
 // A link opens one quarter's survey directly: ?q=2026Q3. Links without q (all those
 // shared before links had a quarter, made for the 2026Q4 campaign) open 2026Q4.
+// Each source has a Vietnamese link and an English one (&lang=en); a link without lang
+// opens in Vietnamese (languageFromUrl in src/i18n).
 export const SOURCE_LINK_DEFAULT_VERSION = '2026Q4'
 
 // An invitation link: it carries a source code or a quarter. Links shared without

@@ -33,15 +33,32 @@ function storeLang(lang: Lang) {
   }
 }
 
-// `?lang=en` (from a shared link or QR code) wins over the stored choice.
+// The language a link opens in, or null to keep the one chosen on this browser before.
+// `?lang=en` (from a shared link or QR code) wins over the stored choice. A survey invitation
+// link (/survey with ?src=, ?q= or ?entry=qr) without lang is the Vietnamese link of its source:
+// it opens in Vietnamese, like every source link and QR code shared before each source had a
+// Vietnamese and an English one.
+export function languageFromUrl(pathname: string, search: string): Lang | null {
+  const params = new URLSearchParams(search)
+  const lang = params.get('lang')?.trim().toLowerCase()
+  if (isLang(lang)) return lang
+  const invitation = Boolean(params.get('src')?.trim() || params.get('q')?.trim()) || params.get('entry') === 'qr'
+  return pathname === '/survey' && invitation ? 'vi' : null
+}
+
 function detectInitialLang(): Lang {
   if (typeof window === 'undefined') return 'vi'
-  const fromUrl = new URLSearchParams(window.location.search).get('lang')
-  if (isLang(fromUrl)) {
-    storeLang(fromUrl)
-    return fromUrl
+  const fromUrl = languageFromUrl(window.location.pathname, window.location.search)
+  if (!fromUrl) return readStoredLang() ?? 'vi'
+  storeLang(fromUrl)
+  // Written into the address bar, so the EN/VI switch keeps it in sync (setLang) and a reload
+  // keeps the language picked on the page instead of going back to the link's.
+  const url = new URL(window.location.href)
+  if (url.searchParams.get('lang') !== fromUrl) {
+    url.searchParams.set('lang', fromUrl)
+    window.history.replaceState(window.history.state, '', url)
   }
-  return readStoredLang() ?? 'vi'
+  return fromUrl
 }
 
 let current: Lang = detectInitialLang()
