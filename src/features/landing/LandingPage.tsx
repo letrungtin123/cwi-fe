@@ -85,6 +85,9 @@ function updatePublicRegistrationUrl(registration: PublicRegistration | null, mo
   const url = new URL(window.location.href)
   if (registration) url.searchParams.set('register', registration)
   else url.searchParams.delete('register')
+  // A Roundtable link without lang opens in Vietnamese (languageFromUrl): keep the language
+  // shown now, so a reload or a copied link stays in it.
+  if (registration === 'roundtable') url.searchParams.set('lang', getLang())
   const nextUrl = `${url.pathname}${url.search}${url.hash}`
   if (mode === 'push') window.history.pushState(null, '', nextUrl)
   else window.history.replaceState(null, '', nextUrl)

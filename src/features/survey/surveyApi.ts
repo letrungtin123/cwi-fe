@@ -1,4 +1,5 @@
-import { t } from '@/i18n'
+import { getLang, t } from '@/i18n'
+import { readSurveySourceCode } from './surveySource'
 import type { SurveySubmissionPayload } from './surveySubmissionPayload'
 
 // Without VITE_CWI_API_BASE_URL a production build calls its own origin (/api); only the dev
@@ -206,7 +207,9 @@ export async function submitRoundtableRegistration(payload: RoundtableRegistrati
 
   try {
     const response = await fetch(apiUrl('/api/v1/roundtable-registrations'), {
-      body: JSON.stringify({ ...payload, idempotencyKey }),
+      // Every Roundtable registration (landing form or end of the survey) is credited to the
+      // invitation source this browser remembers, and records the language it was shown in.
+      body: JSON.stringify({ ...payload, idempotencyKey, language: getLang(), sourceCode: readSurveySourceCode() ?? undefined }),
       headers: {
         'content-type': 'application/json',
         'idempotency-key': idempotencyKey,

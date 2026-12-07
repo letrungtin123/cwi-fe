@@ -17,10 +17,20 @@ describe('language a link opens in', () => {
     expect(languageFromUrl('/survey', '?src=cwi&lang=fr')).toBe('vi')
   })
 
+  it('opens a CEO Roundtable link in the language it names, else in Vietnamese', () => {
+    expect(languageFromUrl('/', '?register=roundtable&src=cwi&lang=en')).toBe('en')
+    expect(languageFromUrl('/', '?register=roundtable&lang=en')).toBe('en')
+    expect(languageFromUrl('/', '?register=roundtable&src=cwi')).toBe('vi')
+    // The general link shared before it had a Vietnamese and an English one.
+    expect(languageFromUrl('/', '?register=roundtable')).toBe('vi')
+  })
+
   it('keeps the choice made on this browser for other links', () => {
     expect(languageFromUrl('/survey', '')).toBeNull()
     expect(languageFromUrl('/survey', '?src=')).toBeNull()
     expect(languageFromUrl('/', '?src=cwi')).toBeNull()
+    expect(languageFromUrl('/', '?register=webinar')).toBeNull()
+    expect(languageFromUrl('/tin-tuc', '?register=roundtable')).toBeNull()
     expect(languageFromUrl('/tin-tuc', '')).toBeNull()
     expect(languageFromUrl('/tin-tuc', '?lang=en')).toBe('en')
   })

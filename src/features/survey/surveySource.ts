@@ -1,7 +1,9 @@
-// Invitation source ("nguồn mời"). Each inviting party shares its own link or QR
-// code, for example /survey?entry=qr&src=vcci-hcm. The code is remembered in this
-// browser for 30 days and sent with the survey submission; the most recently opened
-// source link wins. Opening the link alone records nothing on the server.
+// Invitation source ("nguồn mời"). Each inviting party shares its own links or QR
+// codes: the survey (/survey?entry=qr&src=vcci-hcm) and the CEO Roundtable
+// (/?register=roundtable&src=vcci-hcm). The code is remembered in this browser for
+// 30 days and sent with the survey submission and with every Roundtable registration;
+// the most recently opened source link wins. Opening the link alone records nothing on
+// the server.
 //
 // A link opens one quarter's survey directly: ?q=2026Q3. Links without q (all those
 // shared before links had a quarter, made for the 2026Q4 campaign) open 2026Q4.
