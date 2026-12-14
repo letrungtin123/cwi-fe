@@ -177,54 +177,62 @@ function toNetworkError(error: unknown, timeoutMessage: string, networkMessage: 
   return new SurveyApiError(0, 'network_error', networkMessage)
 }
 
-export async function submitSurveySubmission(payload: SurveySubmissionPayload, idempotencyKey: string): Promise<SurveySubmitResult> {
-  const controller = new AbortController()
-  const timeoutId = window.setTimeout(() => controller.abort(), Number.isFinite(submitTimeoutMs) ? submitTimeoutMs : 15000)
+// Waits before sending again a request that never reached the server. Exported for tests.
+export const NETWORK_RETRY_DELAYS_MS = [1500, 3000]
 
-  try {
-    const response = await fetch(apiUrl('/api/v1/survey-submissions'), {
-      body: JSON.stringify({ ...payload, idempotencyKey }),
-      headers: {
-        'content-type': 'application/json',
-        'idempotency-key': idempotencyKey,
-        'x-cwi-source': 'cwi-fe-landing-page',
-      },
-      method: 'POST',
-      signal: controller.signal,
-    })
+function wait(ms: number) {
+  return new Promise<void>((resolve) => window.setTimeout(resolve, ms))
+}
 
-    return await parseApiResponse<SurveySubmitResult>(response)
-  } catch (error) {
-    throw toNetworkError(error, t('Gửi dữ liệu quá thời gian chờ. Vui lòng thử lại.'), t('Không kết nối được hệ thống lưu dữ liệu. Vui lòng kiểm tra kết nối và thử lại.'))
-  } finally {
-    window.clearTimeout(timeoutId)
+// A request that never reached the server (no connection, an unstable mobile network, the
+// app sent to the background) is sent again with the same body and idempotency key, so the
+// server keeps a single submission or registration. Timeouts and server answers are final.
+async function postWithNetworkRetry<T>(path: string, body: string, idempotencyKey: string, timeoutMessage: string, networkMessage: string): Promise<T> {
+  for (let attempt = 0; ; attempt += 1) {
+    const controller = new AbortController()
+    const timeoutId = window.setTimeout(() => controller.abort(), submitTimeoutMs)
+    try {
+      const response = await fetch(apiUrl(path), {
+        body,
+        headers: {
+          'content-type': 'application/json',
+          'idempotency-key': idempotencyKey,
+          'x-cwi-source': 'cwi-fe-landing-page',
+        },
+        method: 'POST',
+        signal: controller.signal,
+      })
+      return await parseApiResponse<T>(response)
+    } catch (error) {
+      const failure = toNetworkError(error, timeoutMessage, networkMessage)
+      if (failure.code !== 'network_error' || attempt >= NETWORK_RETRY_DELAYS_MS.length) throw failure
+    } finally {
+      window.clearTimeout(timeoutId)
+    }
+    await wait(NETWORK_RETRY_DELAYS_MS[attempt])
   }
 }
 
+export async function submitSurveySubmission(payload: SurveySubmissionPayload, idempotencyKey: string): Promise<SurveySubmitResult> {
+  return postWithNetworkRetry<SurveySubmitResult>(
+    '/api/v1/survey-submissions',
+    JSON.stringify({ ...payload, idempotencyKey }),
+    idempotencyKey,
+    t('Gửi dữ liệu quá thời gian chờ. Vui lòng thử lại.'),
+    t('Mạng của Anh/Chị đang không ổn định nên chưa gửi được kết quả. Câu trả lời vẫn được giữ: Anh/Chị vui lòng không đóng trang, kiểm tra kết nối rồi bấm lại.'),
+  )
+}
+
 export async function submitRoundtableRegistration(payload: RoundtableRegistrationPayload, idempotencyKey: string): Promise<RoundtableRegistrationResult> {
-  const controller = new AbortController()
-  const timeoutId = window.setTimeout(() => controller.abort(), Number.isFinite(submitTimeoutMs) ? submitTimeoutMs : 15000)
-
-  try {
-    const response = await fetch(apiUrl('/api/v1/roundtable-registrations'), {
-      // Every Roundtable registration (landing form or end of the survey) is credited to the
-      // invitation source this browser remembers, and records the language it was shown in.
-      body: JSON.stringify({ ...payload, idempotencyKey, language: getLang(), sourceCode: readSurveySourceCode() ?? undefined }),
-      headers: {
-        'content-type': 'application/json',
-        'idempotency-key': idempotencyKey,
-        'x-cwi-source': 'cwi-fe-landing-page',
-      },
-      method: 'POST',
-      signal: controller.signal,
-    })
-
-    return await parseApiResponse<RoundtableRegistrationResult>(response)
-  } catch (error) {
-    throw toNetworkError(error, t('Gửi đăng ký quá thời gian chờ. Vui lòng thử lại.'), t('Không kết nối được hệ thống đăng ký. Vui lòng kiểm tra kết nối và thử lại.'))
-  } finally {
-    window.clearTimeout(timeoutId)
-  }
+  return postWithNetworkRetry<RoundtableRegistrationResult>(
+    '/api/v1/roundtable-registrations',
+    // Every Roundtable registration (landing form or end of the survey) is credited to the
+    // invitation source this browser remembers, and records the language it was shown in.
+    JSON.stringify({ ...payload, idempotencyKey, language: getLang(), sourceCode: readSurveySourceCode() ?? undefined }),
+    idempotencyKey,
+    t('Gửi đăng ký quá thời gian chờ. Vui lòng thử lại.'),
+    t('Mạng của Anh/Chị đang không ổn định nên chưa gửi được đăng ký. Thông tin đã nhập vẫn được giữ: Anh/Chị vui lòng không đóng trang, kiểm tra kết nối rồi bấm lại.'),
+  )
 }
 
 export async function checkRoundtableRegistration(email: string, signal?: AbortSignal): Promise<RoundtableRegistrationStatusResult> {

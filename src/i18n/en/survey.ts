@@ -16,9 +16,9 @@ export const surveyEn: Record<string, string> = {
   "Không thể gửi dữ liệu lúc này.": "Unable to submit data right now.",
   "Phản hồi từ hệ thống không hợp lệ.": "The system returned an invalid response.",
   "Gửi dữ liệu quá thời gian chờ. Vui lòng thử lại.": "Submission timed out. Please try again.",
-  "Không kết nối được hệ thống lưu dữ liệu. Vui lòng kiểm tra kết nối và thử lại.": "Unable to reach the data storage system. Please check your connection and try again.",
+  "Mạng của Anh/Chị đang không ổn định nên chưa gửi được kết quả. Câu trả lời vẫn được giữ: Anh/Chị vui lòng không đóng trang, kiểm tra kết nối rồi bấm lại.": "Your connection seems unstable, so your results were not sent. Your answers are kept: please keep this page open, check your connection and try again.",
   "Gửi đăng ký quá thời gian chờ. Vui lòng thử lại.": "Registration timed out. Please try again.",
-  "Không kết nối được hệ thống đăng ký. Vui lòng kiểm tra kết nối và thử lại.": "Unable to reach the registration system. Please check your connection and try again.",
+  "Mạng của Anh/Chị đang không ổn định nên chưa gửi được đăng ký. Thông tin đã nhập vẫn được giữ: Anh/Chị vui lòng không đóng trang, kiểm tra kết nối rồi bấm lại.": "Your connection seems unstable, so your registration was not sent. What you entered is kept: please keep this page open, check your connection and try again.",
   "Kiểm tra đăng ký quá thời gian chờ. Vui lòng thử lại.": "Registration check timed out. Please try again.",
   "Không thể kiểm tra đăng ký Roundtable lúc này.": "Unable to check your Roundtable registration right now.",
   "Không kết nối được hệ thống đăng ký Webinar. Vui lòng kiểm tra kết nối và thử lại.": "Unable to reach the Webinar registration system. Please check your connection and try again.",
@@ -211,6 +211,7 @@ export const surveyEn: Record<string, string> = {
   "Vui lòng điền đầy đủ Họ tên, Email, Số điện thoại, Chức vụ và Tên công ty trước khi gửi kết quả.": "Please fill in your Full name, Email, Phone number, Job title and Company name before submitting your results.",
   "Đang tải...": "Loading...",
   "Đang cập nhật": "To be announced",
+  "Chưa tải được (kiểm tra kết nối)": "Not loaded (check your connection)",
   "Địa điểm": "Location",
 
   // Hand-made keys for template / rich-JSX rows (EN drafts from pending-survey.json).
