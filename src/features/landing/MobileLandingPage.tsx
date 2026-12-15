@@ -14,7 +14,7 @@ import {
   reportStats,
   roundtableStats,
 } from './landingData'
-import { aboutCwiCards, HERO_CAROUSEL_INTERVAL_MS, type HeroCarouselCopyText, type HeroCarouselSlide, heroCarouselSlides, legalLinks, openQuarterlyReport, SHOW_HERO_LOGO_STRIP, visibleAdvisors } from './landingContent'
+import { aboutCwiCards, HERO_CAROUSEL_AUTOPLAY, HERO_CAROUSEL_INTERVAL_MS, type HeroCarouselCopyText, type HeroCarouselSlide, heroCarouselSlides, legalLinks, openQuarterlyReport, SHOW_HERO_LOGO_STRIP, visibleAdvisors } from './landingContent'
 import { AboutCwiCard, AboutCwiTitle, AnimatedReportValue, AssetImage, HeroLogoStrip, RedButton, SpotlightEditorial, SpotlightInfo } from './landingShared'
 
 // The landing page laid out for phones and tablets (windows narrower than LANDING_MOBILE_QUERY).
@@ -334,7 +334,7 @@ function MobileHeroCarousel({ isWebinarOpen, onOpenWebinar }: { isWebinarOpen: b
   }
 
   useEffect(() => {
-    if (isWebinarOpen || paused) return
+    if (!HERO_CAROUSEL_AUTOPLAY || isWebinarOpen || paused) return
 
     const intervalId = window.setInterval(() => {
       setActiveIndex((currentIndex) => (currentIndex + 1) % heroCarouselSlides.length)

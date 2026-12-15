@@ -17,7 +17,7 @@ import {
   reportStats,
   roundtableStats,
 } from './landingData'
-import { aboutCwiCards, emitLandingAction, HERO_CAROUSEL_INTERVAL_MS, type HeroCarouselSlide, heroCarouselSlides, legalLinks, openQuarterlyReport, SHOW_HERO_LOGO_STRIP } from './landingContent'
+import { aboutCwiCards, emitLandingAction, HERO_CAROUSEL_AUTOPLAY, HERO_CAROUSEL_INTERVAL_MS, type HeroCarouselSlide, heroCarouselSlides, legalLinks, openQuarterlyReport, SHOW_HERO_LOGO_STRIP } from './landingContent'
 import { AboutCwiCard, AboutCwiTitle, AnimatedReportValue, AssetImage, HeroCarouselCopy, HeroLogoStrip, RedButton, SpotlightEditorial, SpotlightInfo } from './landingShared'
 import { MobileLandingPage } from './MobileLandingPage'
 import './landing.css'
@@ -574,7 +574,7 @@ function HeroSection({ isWebinarOpen, onOpenWebinar }: { isWebinarOpen: boolean;
   }
 
   useEffect(() => {
-    if (isWebinarOpen || paused) return
+    if (!HERO_CAROUSEL_AUTOPLAY || isWebinarOpen || paused) return
 
     const intervalId = window.setInterval(() => {
       setActiveIndex((currentIndex) => (currentIndex + 1) % heroCarouselSlides.length)

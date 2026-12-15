@@ -25,6 +25,9 @@ export const legalLinks = [
   { href: "/terms-of-operation", label: "Quy chế hoạt động" },
 ] as const
 export const HERO_CAROUSEL_INTERVAL_MS = 3000
+// The hero slider changes slides by itself every HERO_CAROUSEL_INTERVAL_MS. Off for now: it stays on
+// a slide until the visitor uses the arrows, the dots or a swipe. Set to true to turn it back on.
+export const HERO_CAROUSEL_AUTOPLAY = false
 // Partner logo strip at the bottom of the hero slider (desktop and mobile). Hidden for now; set to true to show it again.
 export const SHOW_HERO_LOGO_STRIP = false
 
